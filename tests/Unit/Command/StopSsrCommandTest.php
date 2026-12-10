@@ -37,4 +37,16 @@ final class StopSsrCommandTest extends TestCase
         self::assertSame(1, $exitCode);
         self::assertStringContainsString('Could not stop SSR server', $tester->getDisplay());
     }
+
+    public function testExecuteWithGracefulWhenServerIsNotRunningReturnsSuccess(): void
+    {
+        $client = new MockHttpClient(new MockResponse('', ['error' => 'Connection refused']));
+        $command = new StopSsrCommand($client, $this->ssrUrl);
+
+        $tester = new CommandTester($command);
+        $exitCode = $tester->execute(['--graceful' => true]);
+
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString('SSR server is not running', $tester->getDisplay());
+    }
 }

@@ -7,6 +7,7 @@ namespace Nytodev\InertiaBundle\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -22,6 +23,11 @@ final class StopSsrCommand extends Command
         private readonly string $ssrUrl,
     ) {
         parent::__construct();
+    }
+
+    protected function configure(): void
+    {
+        $this->addOption('graceful', null, InputOption::VALUE_NONE, 'Return a successful exit code when the SSR server is not running');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -40,6 +46,12 @@ final class StopSsrCommand extends Command
 
             return Command::SUCCESS;
         } catch (\Throwable $e) {
+            if ($input->getOption('graceful')) {
+                $io->note('SSR server is not running at '.$this->ssrUrl.'.');
+
+                return Command::SUCCESS;
+            }
+
             $io->error('Could not stop SSR server at '.$this->ssrUrl.': '.$e->getMessage());
 
             return Command::FAILURE;

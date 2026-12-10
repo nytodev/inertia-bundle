@@ -164,6 +164,18 @@ final class InertiaListenerTest extends TestCase
         self::assertSame(303, $event->getResponse()->getStatusCode());
     }
 
+    public function testOnKernelResponseAfter302OnQueryConvertedTo303(): void
+    {
+        $request = Request::create('/test', 'QUERY');
+        $request->headers->set('X-Inertia', 'true');
+        $response = new Response('', 302);
+        $event = new ResponseEvent($this->makeKernel(), $request, HttpKernelInterface::MAIN_REQUEST, $response);
+
+        $this->listener->onKernelResponse($event);
+
+        self::assertSame(303, $event->getResponse()->getStatusCode());
+    }
+
     public function testOnKernelResponseAfter302OnGetRemains302(): void
     {
         $request = Request::create('/test', 'GET');

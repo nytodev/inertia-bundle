@@ -28,6 +28,13 @@ $inertia->flash('success', 'Saved.');
 $inertia->flash('count', 3);
 ```
 
+Pending flash keys can be removed before they are rendered:
+
+```php
+$inertia->forgetFlashed('count');
+$inertia->forgetFlashed(['success', 'count']);
+```
+
 > Flash data stays in the session until the next Inertia render consumes it — a redirect to a non-Inertia response (file download, JSON) does not drop it.
 >
 > When no session is available, or on `_stateless` routes (the session is never touched there), flash data is kept in memory and only available within the same request lifecycle. The same applies to errors, `clearHistory()` and `preserveFragment()`.
