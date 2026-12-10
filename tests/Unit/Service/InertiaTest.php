@@ -39,13 +39,14 @@ final class InertiaTest extends TestCase
         $this->inertiaResponse = new InertiaResponse($twig, 'base.html.twig');
     }
 
-    private function makeService(?string $version = null, bool $defaultEncryptHistory = false): Inertia
+    private function makeService(?string $version = null, bool $defaultEncryptHistory = false, bool $defaultPreserveBigIntegers = false): Inertia
     {
         return new Inertia(
             $this->requestStack,
             $this->inertiaResponse,
             $version,
             $defaultEncryptHistory,
+            defaultPreserveBigIntegers: $defaultPreserveBigIntegers,
         );
     }
 
@@ -343,6 +344,45 @@ final class InertiaTest extends TestCase
         $data = json_decode((string) $response->getContent(), true);
         self::assertIsArray($data);
         self::assertTrue($data['encryptHistory']);
+    }
+
+    public function testPreserveBigIntegersFromConfigAppliesToEveryRender(): void
+    {
+        $request = new Request([], [], [], [], [], ['REQUEST_URI' => '/home']);
+        $request->headers->set('X-Inertia', 'true');
+        $this->requestStack->method('getCurrentRequest')->willReturn($request);
+
+        $service = $this->makeService(defaultPreserveBigIntegers: true);
+
+        foreach ([1, 2] as $_) {
+            $data = json_decode((string) $service->render('Home', ['id' => \PHP_INT_MAX])->getContent(), true);
+            self::assertIsArray($data);
+            self::assertTrue($data['preserveBigIntegers']);
+            self::assertSame(['$bigint' => (string) \PHP_INT_MAX], $data['props']['id']);
+        }
+    }
+
+    public function testPreserveBigIntegersIsOneShotAndCanOptOutOfConfig(): void
+    {
+        $request = new Request([], [], [], [], [], ['REQUEST_URI' => '/home']);
+        $request->headers->set('X-Inertia', 'true');
+        $this->requestStack->method('getCurrentRequest')->willReturn($request);
+
+        $service = $this->makeService();
+        $service->preserveBigIntegers();
+        $first = json_decode((string) $service->render('Home', [])->getContent(), true);
+        $second = json_decode((string) $service->render('Home', [])->getContent(), true);
+
+        $optedOut = $this->makeService(defaultPreserveBigIntegers: true);
+        $optedOut->preserveBigIntegers(false);
+        $third = json_decode((string) $optedOut->render('Home', [])->getContent(), true);
+
+        self::assertIsArray($first);
+        self::assertIsArray($second);
+        self::assertIsArray($third);
+        self::assertTrue($first['preserveBigIntegers']);
+        self::assertArrayNotHasKey('preserveBigIntegers', $second);
+        self::assertArrayNotHasKey('preserveBigIntegers', $third);
     }
 
     public function testResetRestoresDefaultEncryptHistoryFromConfig(): void

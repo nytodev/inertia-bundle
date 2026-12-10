@@ -102,3 +102,25 @@ inertia:
 ```
 
 When enabled globally, individual renders still start with encryption on. Call `encryptHistory()` per-render is a no-op when the global default is already `true`.
+
+## Big integers
+
+JavaScript numbers lose precision beyond `Number.MAX_SAFE_INTEGER` (2^53 - 1), so a 64-bit ID such as `9223372036854775807` would reach the client rounded. When enabled, integers outside that range in props and flash data are sent as `{"$bigint": "9223372036854775807"}` and the page object carries `preserveBigIntegers: true`; the Inertia client turns them into native `BigInt` values.
+
+**Globally:**
+
+```yaml
+inertia:
+    preserve_big_integers: true
+```
+
+**Per-render** (`false` opts out of the global setting):
+
+```php
+$inertia->preserveBigIntegers();
+return $inertia->render('Orders/Show', ['order' => $order]);
+```
+
+Integers are encoded inside arrays, `JsonSerializable` objects, backed enums and public object properties. Objects of internal classes (`DateTime`…) keep their own JSON representation. With a serialization context, encoding runs after the Symfony Serializer.
+
+> `BigInt` values cannot be passed to `JSON.stringify()` on the client: handle them explicitly if you send them back to the server.

@@ -1,6 +1,11 @@
 CHANGELOG
 =========
 
+3.3.0
+-----
+
+ * Added the `preserve_big_integers` option and `Inertia::preserveBigIntegers()`: integers outside JavaScript's safe range in props and flash data are sent as `{"$bigint": "..."}` and the page object carries `preserveBigIntegers: true`, so the client receives native `BigInt` values (inertia-laravel #904)
+
 3.2.0
 -----
 

@@ -52,7 +52,8 @@ final class InertiaBundle extends AbstractBundle
             ->arg('$exposeSharedPropKeys', $config['expose_shared_prop_keys'])
             ->arg('$ensurePagesExist', $config['pages']['ensure_pages_exist'])
             ->arg('$pagePaths', $config['pages']['paths'])
-            ->arg('$pageExtensions', $config['pages']['extensions']);
+            ->arg('$pageExtensions', $config['pages']['extensions'])
+            ->arg('$defaultPreserveBigIntegers', $config['preserve_big_integers']);
 
         if (!$config['intercept_validation_errors'] || !class_exists(ValidationFailedException::class)) {
             $builder->removeDefinition('inertia.validation_listener');

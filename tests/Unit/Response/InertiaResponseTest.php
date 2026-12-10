@@ -604,4 +604,98 @@ final class InertiaResponseTest extends TestCase
 
         return $request;
     }
+
+    // -------------------------------------------------------------------------
+    // preserveBigIntegers
+    // -------------------------------------------------------------------------
+
+    public function testBuildWithPreserveBigIntegersEncodesUnsafeIntegersAndSetsFlag(): void
+    {
+        $plain = new class {
+            public int $id = \PHP_INT_MAX;
+            private int $secret = \PHP_INT_MAX;
+
+            public function secret(): int
+            {
+                return $this->secret;
+            }
+        };
+        $serializable = new class implements \JsonSerializable {
+            public function jsonSerialize(): mixed
+            {
+                return ['id' => 9007199254740993];
+            }
+        };
+
+        $json = $this->buildJson([
+            'big' => 9007199254740992,
+            'negative' => -9007199254740992,
+            'safe' => 9007199254740991,
+            'nested' => ['list' => [1, \PHP_INT_MAX]],
+            'plain' => $plain,
+            'serializable' => $serializable,
+            'enum' => BigIntBackedEnum::Big,
+            'date' => new \DateTimeImmutable('2026-01-01 00:00:00', new \DateTimeZone('UTC')),
+            'lazy' => static fn (): int => \PHP_INT_MAX,
+        ], ['count' => \PHP_INT_MAX], true);
+
+        $page = json_decode($json, true);
+        self::assertIsArray($page);
+        self::assertTrue($page['preserveBigIntegers']);
+        self::assertSame(['$bigint' => '9007199254740992'], $page['props']['big']);
+        self::assertSame(['$bigint' => '-9007199254740992'], $page['props']['negative']);
+        self::assertSame(9007199254740991, $page['props']['safe']);
+        self::assertSame([1, ['$bigint' => (string) \PHP_INT_MAX]], $page['props']['nested']['list']);
+        self::assertSame(['id' => ['$bigint' => (string) \PHP_INT_MAX]], $page['props']['plain']);
+        self::assertSame(['id' => ['$bigint' => '9007199254740993']], $page['props']['serializable']);
+        self::assertSame(['$bigint' => (string) \PHP_INT_MAX], $page['props']['enum']);
+        self::assertSame('2026-01-01 00:00:00.000000', $page['props']['date']['date']);
+        self::assertSame(['$bigint' => (string) \PHP_INT_MAX], $page['props']['lazy']);
+        self::assertSame(['count' => ['$bigint' => (string) \PHP_INT_MAX]], $page['flash']);
+        self::assertStringContainsString('"errors":{}', $json);
+    }
+
+    public function testBuildWithoutPreserveBigIntegersLeavesIntegersAndOmitsFlag(): void
+    {
+        $page = json_decode($this->buildJson(['big' => \PHP_INT_MAX], [], false), true);
+
+        self::assertIsArray($page);
+        self::assertArrayNotHasKey('preserveBigIntegers', $page);
+        self::assertSame(\PHP_INT_MAX, $page['props']['big']);
+    }
+
+    public function testBuildFirstVisitWithPreserveBigIntegersEmbedsEncodedPage(): void
+    {
+        $html = (string) $this->response->build('Home', ['id' => \PHP_INT_MAX], '/home', null, Request::create('/home'), preserveBigIntegers: true)->getContent();
+
+        self::assertStringContainsString('"id":{"$bigint":"'.\PHP_INT_MAX.'"}', $html);
+        self::assertStringContainsString('"preserveBigIntegers":true', $html);
+    }
+
+    public function testBuildWithPreserveBigIntegersLeavesSelfReferenceToJsonEncode(): void
+    {
+        $node = new \stdClass();
+        $node->self = $node;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Recursion detected');
+        $this->buildJson(['node' => $node], [], true);
+    }
+
+    /**
+     * @param array<string, mixed> $props
+     * @param array<string, mixed> $flash
+     */
+    private function buildJson(array $props, array $flash, bool $preserveBigIntegers): string
+    {
+        $request = Request::create('/home');
+        $request->headers->set('X-Inertia', 'true');
+
+        return (string) $this->response->build('Home', $props, '/home', null, $request, flash: $flash, preserveBigIntegers: $preserveBigIntegers)->getContent();
+    }
+}
+
+enum BigIntBackedEnum: int
+{
+    case Big = \PHP_INT_MAX;
 }

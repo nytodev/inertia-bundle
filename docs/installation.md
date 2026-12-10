@@ -55,6 +55,11 @@ inertia:
     # Allows the client to distinguish shared props from page-specific ones.
     expose_shared_prop_keys: true
 
+    # Send integers outside JavaScript's safe range (±2^53 - 1) in props and flash
+    # data as native BigInt values instead of losing precision.
+    # Can be overridden per-render via $inertia->preserveBigIntegers().
+    preserve_big_integers: false
+
     # Server-Side Rendering — requires symfony/http-client.
     ssr_enabled: false
     ssr_url: 'http://127.0.0.1:13714'
