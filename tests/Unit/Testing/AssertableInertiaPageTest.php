@@ -42,6 +42,33 @@ final class AssertableInertiaPageTest extends TestCase
         $page->where('label', 'A & B');
     }
 
+    public function testFromResponseWithPreservedBigIntegersDecodesThemToIntegers(): void
+    {
+        $response = $this->makeXhrResponse([
+            'component' => 'Orders',
+            'props' => ['order' => ['id' => ['$bigint' => '900719925474099988'], 'lines' => [['ref' => ['$bigint' => '-900719925474099988']]]]],
+            'url' => '/orders',
+            'version' => null,
+            'preserveBigIntegers' => true,
+        ]);
+
+        AssertableInertiaPage::fromResponse($response)
+            ->where('order.id', 900719925474099988)
+            ->where('order.lines.0.ref', -900719925474099988);
+    }
+
+    public function testFromResponseWithoutPreserveBigIntegersLeavesMarkersAlone(): void
+    {
+        $response = $this->makeXhrResponse([
+            'component' => 'Orders',
+            'props' => ['id' => ['$bigint' => '900719925474099988']],
+            'url' => '/orders',
+            'version' => null,
+        ]);
+
+        AssertableInertiaPage::fromResponse($response)->where('id', ['$bigint' => '900719925474099988']);
+    }
+
     // ── component ────────────────────────────────────────────────────────────
 
     public function testComponentWithMatchingComponentPasses(): void

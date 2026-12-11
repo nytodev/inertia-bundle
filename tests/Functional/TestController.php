@@ -203,6 +203,14 @@ final class TestController
         return $this->inertia->render('TestComponent', ['foo' => 'bar']);
     }
 
+    public function bigIntegers(): Response
+    {
+        $this->inertia->flash('orderId', \PHP_INT_MAX);
+        $this->inertia->preserveBigIntegers();
+
+        return $this->inertia->render('TestComponent', ['order' => ['id' => \PHP_INT_MAX, 'total' => 42]]);
+    }
+
     public function flashTarget(): Response
     {
         return $this->inertia->render('TestComponent', ['foo' => 'bar']);

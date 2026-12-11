@@ -78,6 +78,8 @@ return static function (RoutingConfigurator $routes): void {
 
     $routes->add('test_inertia_flash_direct', '/test/flash-direct')
         ->controller(['Nytodev\InertiaBundle\Tests\Functional\TestController', 'flashDirect']);
+    $routes->add('test_inertia_big_integers', '/test/big-integers')
+        ->controller(['Nytodev\InertiaBundle\Tests\Functional\TestController', 'bigIntegers']);
 
     $routes->add('test_inertia_flash_target', '/test/flash-target')
         ->controller(['Nytodev\InertiaBundle\Tests\Functional\TestController', 'flashTarget']);

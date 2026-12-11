@@ -53,6 +53,15 @@ final class InertiaBundleTest extends TestCase
         self::assertStringContainsString('Since nytodev/inertia-bundle 3.2: The "testing" option at path "inertia" has no effect', $deprecations[0]);
     }
 
+    public function testPreserveBigIntegersIsPassedToTheService(): void
+    {
+        $service = $this->loadExtension([])->getDefinition('inertia.service');
+        self::assertFalse($service->getArgument('$defaultPreserveBigIntegers'));
+
+        $service = $this->loadExtension(['preserve_big_integers' => true])->getDefinition('inertia.service');
+        self::assertTrue($service->getArgument('$defaultPreserveBigIntegers'));
+    }
+
     public function testDefaultConfigTriggersNoDeprecation(): void
     {
         self::assertSame([], $this->captureDeprecations(fn () => $this->loadExtension([])));

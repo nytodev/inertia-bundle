@@ -50,6 +50,8 @@ final class Inertia implements ResetInterface
 
     private bool $preserveFragment = false;
 
+    private bool $preserveBigIntegers = false;
+
     /** @var callable|null */
     private $exceptionCallback;
 
@@ -66,8 +68,10 @@ final class Inertia implements ResetInterface
         private readonly bool $ensurePagesExist = false,
         private readonly array $pagePaths = [],
         private readonly array $pageExtensions = ['vue', 'jsx', 'tsx', 'js', 'ts', 'svelte'],
+        private readonly bool $defaultPreserveBigIntegers = false,
     ) {
         $this->encryptHistory = $defaultEncryptHistory;
+        $this->preserveBigIntegers = $defaultPreserveBigIntegers;
     }
 
     /**
@@ -108,6 +112,8 @@ final class Inertia implements ResetInterface
         $encryptHistory = $this->encryptHistory;
         $this->encryptHistory = $this->defaultEncryptHistory;
         $preserveFragment = $this->consumePreserveFragment($request);
+        $preserveBigIntegers = $this->preserveBigIntegers;
+        $this->preserveBigIntegers = $this->defaultPreserveBigIntegers;
 
         $flash = $this->consumeFlash($request);
 
@@ -138,6 +144,7 @@ final class Inertia implements ResetInterface
             $sharedPropKeys,
             $preserveFragment,
             $serializationContext,
+            $preserveBigIntegers,
         );
     }
 
@@ -261,6 +268,7 @@ final class Inertia implements ResetInterface
         $this->clearHistory = false;
         $this->encryptHistory = $this->defaultEncryptHistory;
         $this->preserveFragment = false;
+        $this->preserveBigIntegers = $this->defaultPreserveBigIntegers;
         // Note: exceptionCallback is boot-time configuration — not reset between requests.
     }
 
@@ -427,6 +435,15 @@ final class Inertia implements ResetInterface
     public function encryptHistory(): void
     {
         $this->encryptHistory = true;
+    }
+
+    /**
+     * Send integers outside JavaScript's safe range as native BigInt values on the next render
+     * (`false` opts out of the `preserve_big_integers` config). Reset to the config default after render().
+     */
+    public function preserveBigIntegers(bool $preserve = true): void
+    {
+        $this->preserveBigIntegers = $preserve;
     }
 
     /**

@@ -183,6 +183,7 @@ inertia:
     intercept_validation_errors: true # Convert ValidationFailedException (MapRequestPayload/MapQueryString or manual throw) into Inertia errors + 303 back
     encrypt_history: false      # Globally encrypt browser history state
     expose_shared_prop_keys: true # Expose shared prop keys as top-level `sharedProps` in page object
+    preserve_big_integers: false  # Send integers beyond JavaScript's safe range as native BigInt values
     ssr_enabled: false            # Enable SSR (requires symfony/http-client)
     ssr_url: 'http://127.0.0.1:13714'
     ssr_bundle: null              # Path to SSR JS bundle (relative to the project root), auto-detected if null

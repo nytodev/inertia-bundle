@@ -17,6 +17,8 @@ use Twig\Environment;
  */
 final class InertiaResponse
 {
+    private const MAX_SAFE_INTEGER = 9007199254740991;
+
     public function __construct(
         private readonly Environment $twig,
         private readonly string $rootView,
@@ -31,6 +33,7 @@ final class InertiaResponse
      * @param array<string, mixed>      $flash                flash data emitted as top-level page object key (omitted when empty, matching inertia-laravel)
      * @param list<string>              $sharedPropKeys       keys from Inertia::share(); emitted as top-level sharedProps when non-empty
      * @param array<string, mixed>|null $serializationContext when non-null, the fully resolved page array is normalized using the configured NormalizerInterface
+     * @param bool                      $preserveBigIntegers  when true, integers outside JavaScript's safe range in props and flash are sent as {"$bigint": "..."} and the page object carries preserveBigIntegers: true
      */
     public function build(
         string $component,
@@ -44,6 +47,7 @@ final class InertiaResponse
         array $sharedPropKeys = [],
         bool $preserveFragment = false,
         ?array $serializationContext = null,
+        bool $preserveBigIntegers = false,
     ): Response {
         $resolver = new PropsResolver($request, $component);
         $resolved = $resolver->resolve($props);
@@ -77,6 +81,15 @@ final class InertiaResponse
         // so lazy/defer/once semantics are fully preserved.
         if (null !== $serializationContext) {
             $page = $this->normalizePage($page, $serializationContext);
+        }
+
+        // After normalization, so integers produced by the Serializer are encoded too.
+        if ($preserveBigIntegers) {
+            $page['preserveBigIntegers'] = true;
+            $page['props'] = $this->encodeBigIntegers($page['props'], new \SplObjectStorage());
+            if (\array_key_exists('flash', $page)) {
+                $page['flash'] = $this->encodeBigIntegers($page['flash'], new \SplObjectStorage());
+            }
         }
 
         if ($request->headers->has('X-Inertia')) {
@@ -209,5 +222,61 @@ final class InertiaResponse
         }
 
         return $normalized;
+    }
+
+    /**
+     * Replace integers outside JavaScript's safe range with {"$bigint": "..."}, which the v3 client
+     * turns into native BigInt values (inertia-laravel PreservesBigIntegers).
+     *
+     * @param \SplObjectStorage<object, null> $ancestors objects being walked, so a self-reference is left for json_encode to report
+     */
+    private function encodeBigIntegers(mixed $value, \SplObjectStorage $ancestors): mixed
+    {
+        if (\is_int($value)) {
+            return $value > self::MAX_SAFE_INTEGER || $value < -self::MAX_SAFE_INTEGER ? ['$bigint' => (string) $value] : $value;
+        }
+
+        if (\is_array($value)) {
+            foreach ($value as $key => $nested) {
+                $value[$key] = $this->encodeBigIntegers($nested, $ancestors);
+            }
+
+            return $value;
+        }
+
+        if (!\is_object($value) || $ancestors->offsetExists($value)) {
+            return $value;
+        }
+
+        $ancestors->offsetSet($value);
+
+        try {
+            return match (true) {
+                $value instanceof \BackedEnum => $this->encodeBigIntegers($value->value, $ancestors),
+                // A pure enum has no JSON representation: left for json_encode to reject.
+                $value instanceof \UnitEnum => $value,
+                $value instanceof \JsonSerializable => $this->encodeBigIntegers($value->jsonSerialize(), $ancestors),
+                // Internal classes (DateTime…) serialize through their own handler: walking their properties would change the shape.
+                !$this->hasPlainJsonRepresentation($value) => $value,
+                default => (object) $this->encodeBigIntegers(get_object_vars($value), $ancestors),
+            };
+        } finally {
+            $ancestors->offsetUnset($value);
+        }
+    }
+
+    private function hasPlainJsonRepresentation(object $value): bool
+    {
+        if ($value instanceof \stdClass) {
+            return true;
+        }
+
+        foreach ([$value::class, ...class_parents($value)] as $class) {
+            if ((new \ReflectionClass($class))->isInternal()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
