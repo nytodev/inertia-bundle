@@ -10,7 +10,7 @@ return static function (RoutingConfigurator $routes): void {
 
     $routes->add('test_inertia_redirect', '/test/redirect')
         ->controller(['Nytodev\InertiaBundle\Tests\Functional\TestController', 'redirect'])
-        ->methods(['POST', 'PUT', 'PATCH', 'DELETE']);
+        ->methods(['POST', 'PUT', 'PATCH', 'DELETE', 'QUERY']);
 
     $routes->add('test_inertia_shared', '/test/shared')
         ->controller(['Nytodev\InertiaBundle\Tests\Functional\TestController', 'shared']);

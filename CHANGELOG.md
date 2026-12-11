@@ -8,6 +8,7 @@ CHANGELOG
  * Added a `--graceful` option to `inertia:stop-ssr`: it exits successfully when the SSR server is not running (inertia-laravel #917)
  * Fixed the `QUERY` method not being covered by the 302 → 303 redirect conversion (inertia-laravel #927)
  * Fixed the SSR response being reused when a different page is rendered in the same request, e.g. an error page after a failed render (inertia-laravel #924)
+ * Fixed `inertia:stop-ssr` reporting a failure when the SSR server stopped: the server exits on `/shutdown` without replying
  * Added PHP 8.6 to the CI matrix
 
 3.2.0

@@ -26,6 +26,19 @@ final class StopSsrCommandTest extends TestCase
         self::assertStringContainsString('SSR server stopped', $tester->getDisplay());
     }
 
+    public function testExecuteWhenServerExitsWithoutReplyingReturnsSuccess(): void
+    {
+        // The real SSR server calls process.exit() on /shutdown: the connection opens, then drops.
+        $client = new MockHttpClient(new MockResponse('', ['error' => 'Empty reply from server', 'connect_time' => 0.001]));
+        $command = new StopSsrCommand($client, $this->ssrUrl);
+
+        $tester = new CommandTester($command);
+        $exitCode = $tester->execute(['--graceful' => true]);
+
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString('SSR server stopped', $tester->getDisplay());
+    }
+
     public function testExecuteWhenServerThrowsExceptionReturnsFailure(): void
     {
         $client = new MockHttpClient(new MockResponse('', ['error' => 'Connection refused']));
