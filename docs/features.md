@@ -123,4 +123,6 @@ return $inertia->render('Orders/Show', ['order' => $order]);
 
 Integers are encoded inside arrays, `JsonSerializable` objects, backed enums and public object properties. Objects of internal classes (`DateTime`…) keep their own JSON representation. With a serialization context, encoding runs after the Symfony Serializer.
 
+In tests, `AssertableInertiaPage` decodes the markers back to integers, so `->where('order.id', 9223372036854775807)` passes.
+
 > `BigInt` values cannot be passed to `JSON.stringify()` on the client: handle them explicitly if you send them back to the server.

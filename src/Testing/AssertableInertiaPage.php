@@ -80,7 +80,34 @@ final class AssertableInertiaPage
             Assert::fail('Inertia page data is not a valid JSON object.');
         }
 
+        // Flash is left encoded: no assertion reads it yet.
+        if (true === ($page['preserveBigIntegers'] ?? false) && \is_array($page['props'] ?? null)) {
+            $page['props'] = self::decodeBigIntegers($page['props']);
+        }
+
         return new self($page);
+    }
+
+    /**
+     * Turn {"$bigint": "..."} markers back into integers, so assertions use the values given to render().
+     *
+     * @param array<array-key, mixed> $value
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function decodeBigIntegers(array $value): array
+    {
+        foreach ($value as $key => $nested) {
+            if (!\is_array($nested)) {
+                continue;
+            }
+
+            $value[$key] = \is_string($nested['$bigint'] ?? null)
+                ? (int) $nested['$bigint']
+                : self::decodeBigIntegers($nested);
+        }
+
+        return $value;
     }
 
     /**

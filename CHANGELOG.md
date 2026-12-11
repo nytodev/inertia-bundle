@@ -5,6 +5,7 @@ CHANGELOG
 -----
 
  * Added the `preserve_big_integers` option and `Inertia::preserveBigIntegers()`: integers outside JavaScript's safe range in props and flash data are sent as `{"$bigint": "..."}` and the page object carries `preserveBigIntegers: true`, so the client receives native `BigInt` values (inertia-laravel #904)
+ * `AssertableInertiaPage` decodes `{"$bigint": "..."}` props back to integers when the page preserves big integers (inertia-laravel #918)
 
 3.2.0
 -----
