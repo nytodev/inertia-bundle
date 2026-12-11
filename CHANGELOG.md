@@ -4,8 +4,14 @@ CHANGELOG
 3.3.0
 -----
 
+ * Added `Inertia::forgetFlashed()` to remove pending flash keys before they are rendered (inertia-laravel #935)
+ * Added a `--graceful` option to `inertia:stop-ssr`: it exits successfully when the SSR server is not running (inertia-laravel #917)
+ * Fixed the `QUERY` method not being covered by the 302 → 303 redirect conversion (inertia-laravel #927)
+ * Fixed the SSR response being reused when a different page is rendered in the same request, e.g. an error page after a failed render (inertia-laravel #924)
+ * Fixed `inertia:stop-ssr` reporting a failure when the SSR server stopped: the server exits on `/shutdown` without replying
  * Added the `preserve_big_integers` option and `Inertia::preserveBigIntegers()`: integers outside JavaScript's safe range in props and flash data are sent as `{"$bigint": "..."}` and the page object carries `preserveBigIntegers: true`, so the client receives native `BigInt` values (inertia-laravel #904)
  * `AssertableInertiaPage` decodes `{"$bigint": "..."}` props back to integers when the page preserves big integers (inertia-laravel #918)
+ * Added PHP 8.6 to the CI matrix
 
 3.2.0
 -----

@@ -532,6 +532,40 @@ final class InertiaTest extends TestCase
         self::assertArrayNotHasKey('flash', $data['props']);
     }
 
+    public function testForgetFlashedRemovesKeysFromSessionAndMemory(): void
+    {
+        $request = new Request([], [], [], [], [], ['REQUEST_URI' => '/home']);
+        $request->headers->set('X-Inertia', 'true');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $this->requestStack->method('getCurrentRequest')->willReturn($request);
+
+        $service = $this->makeService();
+        $service->flash('status', 'saved');
+        $service->flash('toast', 'hello');
+        $service->flash('count', 3);
+        $service->forgetFlashed(['status', 'count']);
+        $service->forgetFlashed('missing');
+
+        $data = json_decode((string) $service->render('Home', [])->getContent(), true);
+        self::assertIsArray($data);
+        self::assertSame(['toast' => 'hello'], $data['flash'] ?? null);
+    }
+
+    public function testForgetFlashedWithNoSessionRemovesInMemoryKeys(): void
+    {
+        $request = new Request([], [], [], [], [], ['REQUEST_URI' => '/home']);
+        $request->headers->set('X-Inertia', 'true');
+        $this->requestStack->method('getCurrentRequest')->willReturn($request);
+
+        $service = $this->makeService();
+        $service->flash('status', 'saved');
+        $service->forgetFlashed('status');
+
+        $data = json_decode((string) $service->render('Home', [])->getContent(), true);
+        self::assertIsArray($data);
+        self::assertArrayNotHasKey('flash', $data);
+    }
+
     public function testShareOnceWithExistingOncePropPassesThroughUnchanged(): void
     {
         $service = $this->makeService();

@@ -45,9 +45,15 @@ final class RedirectTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(303);
     }
 
+    public function testRedirectAfter302OnQueryConvertedTo303(): void
+    {
+        $this->client->request('QUERY', '/test/redirect', [], [], ['HTTP_X_INERTIA' => 'true']);
+        self::assertResponseStatusCodeSame(303);
+    }
+
     public function testRedirectAfter302OnPostRemains302(): void
     {
-        // POST is not in PUT/PATCH/DELETE — 302 must NOT be converted to 303.
+        // POST is not in PUT/PATCH/DELETE/QUERY — 302 must NOT be converted to 303.
         $this->client->request('POST', '/test/redirect', [], [], ['HTTP_X_INERTIA' => 'true']);
         self::assertResponseStatusCodeSame(302);
     }

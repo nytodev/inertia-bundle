@@ -34,6 +34,25 @@ final class SsrStateTest extends TestCase
         self::assertSame($response, $result2);
     }
 
+    public function testDispatchAfterPageChangeDispatchesTheNewPage(): void
+    {
+        $other = ['component' => 'Error', 'props' => [], 'url' => '/'];
+
+        $gateway = $this->createMock(SsrGatewayInterface::class);
+        $gateway->expects(self::exactly(2))
+            ->method('dispatch')
+            ->willReturnCallback(static fn (array $page): SsrResponse => new SsrResponse('', $page['component']));
+
+        $state = new SsrState($gateway);
+        $state->setPage($this->page);
+        $state->dispatch();
+        $state->setPage($this->page); // same page: cache kept
+        $state->dispatch();
+        $state->setPage($other);
+
+        self::assertSame('Error', $state->dispatch()?->body);
+    }
+
     public function testDispatchReturnsNullWhenGatewayReturnsNull(): void
     {
         $gateway = $this->createMock(SsrGatewayInterface::class);

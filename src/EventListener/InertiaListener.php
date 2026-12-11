@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
  *   - Reflash session flash data before returning 409
  *
  * kernel.response (priority 0):
- *   - 302 after PUT/PATCH/DELETE → 303 See Other
+ *   - 302 after PUT/PATCH/DELETE/QUERY → 303 See Other
  */
 final class InertiaListener
 {
@@ -79,11 +79,11 @@ final class InertiaListener
         $request = $event->getRequest();
         $response = $event->getResponse();
 
-        // 302 → 303 conversion for PUT/PATCH/DELETE (must run first).
+        // 302 → 303 conversion for PUT/PATCH/DELETE/QUERY (must run first).
         if (
             $request->headers->has('X-Inertia')
             && 302 === $response->getStatusCode()
-            && \in_array($request->getMethod(), ['PUT', 'PATCH', 'DELETE'], true)
+            && \in_array($request->getMethod(), ['PUT', 'PATCH', 'DELETE', 'QUERY'], true)
         ) {
             $response->setStatusCode(303);
         }
