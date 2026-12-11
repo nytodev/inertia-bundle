@@ -223,6 +223,27 @@ final class Inertia implements ResetInterface
     }
 
     /**
+     * Remove the given keys from the pending flash data (session and in-memory fallback).
+     *
+     * @param string|list<string> $keys
+     */
+    public function forgetFlashed(string|array $keys): void
+    {
+        $keys = (array) $keys;
+
+        foreach ($keys as $key) {
+            unset($this->flashData[$key]);
+        }
+
+        $session = $this->session($this->requestStack->getCurrentRequest());
+        if (null !== $session && $session->has('_inertia_flash')) {
+            /** @var array<string, mixed> $flash */
+            $flash = $session->get('_inertia_flash');
+            $session->set('_inertia_flash', array_diff_key($flash, array_flip($keys)));
+        }
+    }
+
+    /**
      * Reset service state between requests (FrankenPHP / ReactPHP persistent workers).
      * Called automatically by the container via the kernel.reset tag.
      */

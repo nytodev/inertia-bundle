@@ -57,7 +57,7 @@ When the version changes, the bundle returns `409 Conflict` + `X-Inertia-Locatio
 
 ### Automatic 302 → 303 conversion
 
-After a `PUT`, `PATCH`, or `DELETE` request, browsers will re-submit the same method on a `302` redirect. The Inertia protocol requires `303 See Other` in these cases to force a `GET`. The bundle handles this automatically — no action needed.
+After a `PUT`, `PATCH`, `DELETE` or `QUERY` request, browsers will re-submit the same method on a `302` redirect. The Inertia protocol requires `303 See Other` in these cases to force a `GET`. The bundle handles this automatically — no action needed.
 
 ### External redirects
 

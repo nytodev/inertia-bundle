@@ -231,6 +231,12 @@ Sends a `GET /shutdown` request to the SSR server. The server shuts down gracefu
 php bin/console inertia:stop-ssr
 ```
 
+The command fails when the server cannot be reached. Pass `--graceful` to exit successfully when the server is not running (useful in deploy scripts):
+
+```bash
+php bin/console inertia:stop-ssr --graceful
+```
+
 ### `inertia:check-ssr`
 
 Sends a `GET /health` request to the SSR server and reports its status.
