@@ -33,7 +33,7 @@ final class InertiaExceptionListenerTest extends TestCase
 
         $this->inertia = new Inertia($requestStack, $inertiaResponse, null);
         $this->listener = new InertiaExceptionListener($this->inertia);
-        $this->kernel = $this->createMock(HttpKernelInterface::class);
+        $this->kernel = $this->createStub(HttpKernelInterface::class);
     }
 
     private function makeEvent(\Throwable $throwable, ?Request $request = null): ExceptionEvent

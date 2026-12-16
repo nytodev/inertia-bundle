@@ -6,6 +6,7 @@ namespace Nytodev\InertiaBundle\Tests\Unit\Response;
 
 use Nytodev\InertiaBundle\Response\InertiaResponse;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Serializer\Encoder\JsonEncoder;
@@ -24,12 +25,12 @@ use Twig\Environment;
  */
 final class InertiaResponseSerializationTest extends TestCase
 {
-    /** @var Environment&MockObject */
+    /** @var Environment&Stub */
     private Environment $twig;
 
     protected function setUp(): void
     {
-        $this->twig = $this->createMock(Environment::class);
+        $this->twig = $this->createStub(Environment::class);
         $this->twig->method('render')->willReturn('<html></html>');
     }
 
@@ -110,8 +111,8 @@ final class InertiaResponseSerializationTest extends TestCase
 
     public function testBuildWithSerializerAndContextNormalizedValuesAppearInJsonResponse(): void
     {
-        /** @var NormalizerInterface&MockObject $normalizer */
-        $normalizer = $this->createMock(NormalizerInterface::class);
+        /** @var NormalizerInterface&Stub $normalizer */
+        $normalizer = $this->createStub(NormalizerInterface::class);
 
         $normalizer
             ->method('normalize')

@@ -12,7 +12,7 @@ use Nytodev\InertiaBundle\Props\OptionalProp;
 use Nytodev\InertiaBundle\Props\ScrollProp;
 use Nytodev\InertiaBundle\Response\InertiaResponse;
 use Nytodev\InertiaBundle\Service\Inertia;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -26,13 +26,13 @@ use Twig\Loader\ArrayLoader;
 
 final class InertiaTest extends TestCase
 {
-    /** @var RequestStack&MockObject */
+    /** @var RequestStack&Stub */
     private RequestStack $requestStack;
     private InertiaResponse $inertiaResponse;
 
     protected function setUp(): void
     {
-        $this->requestStack = $this->createMock(RequestStack::class);
+        $this->requestStack = $this->createStub(RequestStack::class);
         $twig = new Environment(new ArrayLoader([
             'base.html.twig' => '<body>{{ page|json_encode }}</body>',
         ]));
