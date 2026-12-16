@@ -268,10 +268,11 @@ final class PartialReloadTest extends FunctionalTestCase
         $data = json_decode((string) $this->client->getResponse()->getContent(), true);
         self::assertIsArray($data);
 
+        self::assertArrayHasKey('mergeProps', $data);
         // merge_a survived — must be in mergeProps.
-        self::assertContains('merge_a', $data['mergeProps'] ?? []);
+        self::assertContains('merge_a', $data['mergeProps']);
         // merge_b was filtered — must NOT be in mergeProps.
-        self::assertNotContains('merge_b', $data['mergeProps'] ?? []);
+        self::assertNotContains('merge_b', $data['mergeProps']);
     }
 
     public function testPartialReloadDeferredFetchNeverCallsUnrequestedClosure(): void
