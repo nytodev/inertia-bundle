@@ -11,7 +11,7 @@ use Nytodev\InertiaBundle\Ssr\SsrException;
 use Nytodev\InertiaBundle\Ssr\SsrRenderFailed;
 use Nytodev\InertiaBundle\Ssr\SsrResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -232,8 +232,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testDispatchReturnNullWhenBundleNotFound(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn(null);
 
         $client = new MockHttpClient(); // no requests expected
@@ -244,8 +244,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testDispatchProceedsWhenBundleFound(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn('/path/to/ssr.mjs');
 
         $body = json_encode(['head' => [], 'body' => '<div id="app"></div>']);
@@ -259,8 +259,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testDispatchDispatchesEventOnHttpFailure(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn('/path/to/ssr.mjs');
 
         $errorBody = json_encode([
@@ -294,8 +294,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testDispatchDispatchesEventOnConnectionFailure(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn('/path/to/ssr.mjs');
 
         $client = new MockHttpClient(new MockResponse('', ['error' => 'Connection refused']));
@@ -322,8 +322,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testDispatchThrowsSsrExceptionWhenThrowOnErrorEnabled(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn('/path/to/ssr.mjs');
 
         $errorBody = json_encode([
@@ -347,8 +347,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testDispatchDoesNotThrowWhenThrowOnErrorDisabled(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn('/path/to/ssr.mjs');
 
         $client = new MockHttpClient(new MockResponse('', ['http_code' => 500]));
@@ -399,8 +399,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testExceptReturnNullWhenPathMatches(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn('/path/to/ssr.mjs');
 
         $requestStack = new RequestStack();
@@ -419,8 +419,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testExceptProceedsWhenPathDoesNotMatch(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn('/path/to/ssr.mjs');
 
         $body = json_encode(['head' => [], 'body' => '<div id="app"></div>']);
@@ -440,8 +440,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testExceptAcceptsStringInsteadOfArray(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn('/path/to/ssr.mjs');
 
         $requestStack = new RequestStack();
@@ -460,8 +460,8 @@ final class HttpSsrGatewayTest extends TestCase
 
     public function testExceptCanBeCalledMultipleTimes(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn('/path/to/ssr.mjs');
 
         $requestStack = new RequestStack();

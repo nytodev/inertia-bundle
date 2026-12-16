@@ -55,7 +55,7 @@ final class SsrStateTest extends TestCase
 
     public function testDispatchReturnsNullWhenGatewayReturnsNull(): void
     {
-        $gateway = $this->createMock(SsrGatewayInterface::class);
+        $gateway = $this->createStub(SsrGatewayInterface::class);
         $gateway->method('dispatch')->willReturn(null);
 
         $state = new SsrState($gateway);
@@ -80,7 +80,7 @@ final class SsrStateTest extends TestCase
 
     public function testSetPageReturnsSelf(): void
     {
-        $gateway = $this->createMock(SsrGatewayInterface::class);
+        $gateway = $this->createStub(SsrGatewayInterface::class);
         $state = new SsrState($gateway);
 
         self::assertSame($state, $state->setPage($this->page));

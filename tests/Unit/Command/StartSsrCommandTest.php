@@ -7,6 +7,7 @@ namespace Nytodev\InertiaBundle\Tests\Unit\Command;
 use Nytodev\InertiaBundle\Command\StartSsrCommand;
 use Nytodev\InertiaBundle\Ssr\BundleDetectorInterface;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Process\Process;
@@ -15,8 +16,8 @@ final class StartSsrCommandTest extends TestCase
 {
     public function testExecuteWhenBundlePathNotFoundAndNoDetectionReturnsFailure(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn(null);
 
         $command = new StartSsrCommand($detector);
@@ -34,8 +35,8 @@ final class StartSsrCommandTest extends TestCase
         $bundlePath = $tempDir.'/ssr.mjs';
         file_put_contents($bundlePath, '// fake SSR bundle');
 
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn($bundlePath);
 
         /** @var Process&MockObject $process */
@@ -62,8 +63,8 @@ final class StartSsrCommandTest extends TestCase
         $bundlePath = $tempDir.'/ssr-output.mjs';
         file_put_contents($bundlePath, '// fake SSR bundle');
 
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn($bundlePath);
 
         /** @var Process&MockObject $process */
@@ -92,8 +93,8 @@ final class StartSsrCommandTest extends TestCase
         $bundlePath = sys_get_temp_dir().'/ssr-auto-detect.mjs';
         file_put_contents($bundlePath, '// fake SSR bundle');
 
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn($bundlePath);
 
         /** @var Process&MockObject $process */
@@ -116,8 +117,8 @@ final class StartSsrCommandTest extends TestCase
 
     public function testExecuteWhenDetectorReturnsNullReturnsFailure(): void
     {
-        /** @var BundleDetectorInterface&MockObject $detector */
-        $detector = $this->createMock(BundleDetectorInterface::class);
+        /** @var BundleDetectorInterface&Stub $detector */
+        $detector = $this->createStub(BundleDetectorInterface::class);
         $detector->method('detect')->willReturn(null);
 
         $command = new StartSsrCommand($detector);

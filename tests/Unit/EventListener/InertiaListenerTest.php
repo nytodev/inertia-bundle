@@ -27,7 +27,7 @@ final class InertiaListenerTest extends TestCase
 
     protected function setUp(): void
     {
-        $requestStack = $this->createMock(RequestStack::class);
+        $requestStack = $this->createStub(RequestStack::class);
         $twig = new Environment(new ArrayLoader([]));
         $inertiaResponse = new InertiaResponse($twig, 'base.html.twig');
 
@@ -37,7 +37,7 @@ final class InertiaListenerTest extends TestCase
 
     private function makeKernel(): HttpKernelInterface
     {
-        return $this->createMock(HttpKernelInterface::class);
+        return $this->createStub(HttpKernelInterface::class);
     }
 
     public function testOnKernelRequestWithoutInertiaHeaderDoesNothing(): void
@@ -285,7 +285,7 @@ final class InertiaListenerTest extends TestCase
 
     public function testOnKernelRequestOn409WithNonFlashBagAwareSessionReturns409WithoutError(): void
     {
-        $session = $this->createMock(SessionInterface::class);
+        $session = $this->createStub(SessionInterface::class);
 
         $request = Request::create('http://example.com/page');
         $request->headers->set('X-Inertia', 'true');
