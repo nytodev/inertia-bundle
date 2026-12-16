@@ -239,7 +239,7 @@ symfony-inertia-bundle/
 - PHPUnit 10.5+ or 11+, minimum **95% coverage** on `src/`
 - Test naming: `test<Behavior><Condition><ExpectedResult>` in camelCase, **no underscores** — php-cs-fixer
   (`php_unit_method_casing`) rewrites underscores and CI runs it in dry-run mode
-- Reference implementation for expected behavior: `/home/tony/Documents/tony/inertia-laravel` (branch `3.x`,
+- Reference implementation for expected behavior: `../inertia-laravel` (sibling clone of https://github.com/inertiajs/inertia-laravel, branch `3.x`,
   `src/PropsResolver.php`, `tests/PropsResolverTest.php`)
 - `WebTestCase` for functional/protocol tests
 - Always test both paths: Inertia XHR AND normal HTML request

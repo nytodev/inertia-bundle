@@ -15,7 +15,7 @@ $ARGUMENTS
 Load `.claude/skills/inertia-protocol/SKILL.md` and identify which protocol behaviors are involved.
 
 ### 2. Check the Laravel reference implementation
-Read `/home/tony/Documents/tony/inertia-laravel` to see how the same feature is handled in the Laravel bundle. Use it as a reference for expected behavior and conventions.
+Read `../inertia-laravel` (sibling clone of https://github.com/inertiajs/inertia-laravel, branch `3.x`) to see how the same feature is handled in the Laravel bundle. Use it as a reference for expected behavior and conventions.
 
 ### 3. Read existing code
 Explore relevant files in `src/` to understand the current state.
